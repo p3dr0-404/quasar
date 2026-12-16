@@ -1,0 +1,12 @@
+# Erro de SINTAXE: falta fechar a chave do 'se'
+jogo "Teste" {
+    inicio: sala1;
+    var portas = 2;
+}
+
+sala sala1 "Sala de teste" {
+    ao entrar {
+        se portas > 1 {
+            dizer "Muitas portas!";
+    }
+}

@@ -1,0 +1,63 @@
+/* Os três arquivos são incorporados no HTML pelo build. */
+.arte[data-atlas="a"]{background-image:url(modulos-a.png)}
+.arte[data-atlas="b"]{background-image:url(modulos-b.png)}
+.arte[data-atlas="a"],.arte[data-atlas="b"]{background-size:202.6% 305%}
+.arte[data-atlas="finais"]{background-image:url(finais.png);background-size:100% 304.5%}
+.rotulos-completos .no-mapa{width:min(115px, calc(50% - 14px));height:58px;font-size:11.5px;gap:4px}
+.rotulos-completos .no-mapa span{white-space:normal;text-wrap:balance;max-height:2.36em;overflow-wrap:anywhere}
+.arte[data-camera="1"]{transform:scaleX(-1)}
+.arte[data-camera="2"]{transform:scale(1.15)}
+.arte[data-atlas]:not([data-atlas="kepler"]){
+  --lente:brightness(1);
+  --estado:brightness(1);
+  filter:var(--lente) var(--estado);
+  overflow:hidden;
+}
+.arte[data-atlas]:not([data-atlas="kepler"])[data-camera="1"]{--lente:hue-rotate(-32deg) saturate(.9)}
+.arte[data-atlas]:not([data-atlas="kepler"])[data-camera="2"]{--lente:hue-rotate(35deg) contrast(1.1)}
+.arte[data-atlas]:not([data-atlas="kepler"]).falha{--estado:grayscale(.96) brightness(.6)}
+.arte::before,.arte::after{pointer-events:none;position:absolute;inset:0}
+.arte[data-clima="escuro"]::before{content:"";background:radial-gradient(ellipse at 57% 47%,#0515361a,#030d27a8 89%)}
+.arte[data-clima="silencio"]::before{content:"";background:linear-gradient(120deg,#7387e538,transparent 63%,#7faee338);mix-blend-mode:screen}
+.arte[data-clima="abandono"]::before{content:"";box-shadow:inset 0 0 85px #100702b8;background:linear-gradient(#3d241526,#cf976238)}
+.arte[data-clima="gelo"]::before{
+ content:"";box-shadow:inset 0 0 65px #aceaff9e;
+ background:linear-gradient(#acdfff75,transparent 54%,#91e0ff99),#58b7ff52;
+ mix-blend-mode:screen;
+}
+.arte[data-clima="gelo"]::after{
+ content:"";height:38%;opacity:.82;
+ background:linear-gradient(175deg,#ddfbffdb,#bbecff22);
+ clip-path:polygon(0 0,0 38%,4% 17%,5% 67%,6% 18%,9% 35%,10% 17%,15% 9%,18% 22%,19% 8%,23% 16%,24% 30%,25% 12%,32% 19%,33% 46%,34% 17%,37% 20%,42% 6%,49% 8%,57% 4%,62% 15%,63% 45%,64% 13%,70% 6%,78% 17%,80% 44%,81% 21%,85% 31%,86% 19%,91% 36%,92% 15%,94% 28%,95% 77%,96% 31%,100% 46%,100% 0)
+}
+.arte[data-clima="agua"]::before{
+ content:"";background-image:inherit;background-size:inherit;background-position:inherit;
+ transform:translateY(32%) scaleY(-1);clip-path:inset(32% 0 34%);filter:blur(1.1px) hue-rotate(15deg);
+}
+.arte[data-clima="agua"]::after{
+ content:"";top:66%;border-top:1px solid #9ad6e9ba;
+ background:repeating-linear-gradient(178deg,#bdfffe25 0 1px,transparent 2px 6px),linear-gradient(#188ab792,#003858e3);
+ animation:ondas 6s ease-in-out infinite alternate
+}
+@keyframes ondas{to{background-position:30px 5px,0 0}}
+.arte[data-clima="fogo"]::before{
+ content:"";background:radial-gradient(ellipse 35% 90% at 93% 83%,#ffa121,#ff4404b5 38%,transparent),radial-gradient(ellipse 19% 52% at 4% 78%,#ff6807,#e12b005c 62%,transparent),#ff4d002b;
+ mix-blend-mode:screen;animation:brasa 2.1s ease-in-out alternate infinite
+}
+.arte[data-clima="fogo"]::after{
+ content:"";inset:27% -6% 0;filter:url(#calor);
+ background:
+ radial-gradient(ellipse 3% 57% at 13% 89%,#fffad8 12%,#ffbb14 54%,#fd4c00 76%,transparent 88%),
+ radial-gradient(ellipse 5% 60% at 89% 84%,#fffaa5,#ffbe18 50%,#ff3700 69%,transparent 84%),
+ radial-gradient(ellipse 4% 81% at 94% 73%,#fff54c,#ff6f00 45%,#fc3700 69%,transparent 75%),
+ radial-gradient(ellipse 3% 62% at 6% 65%,#ffe36d,#ff8e00 50%,#fc3900 69%,transparent 75%),
+ radial-gradient(ellipse 25% 52% at 100% 94%,#ffae17 48%,#fa4100 65%,transparent 79%),
+ radial-gradient(ellipse 23% 44% at 0% 78%,#ff940d 48%,#fa4100 65%,transparent 80%);
+ mix-blend-mode:screen;animation:brasa 1.3s ease-in-out alternate-reverse infinite
+}
+@keyframes brasa{0%{opacity:.74}60%{opacity:1}74%{opacity:.88}100%{opacity:1}}
+.ponto.marcador::after{display:none}
+.ponto.marcador::before{width:32px;height:32px;box-sizing:border-box;background:#071424df;border:1.5px solid #e8f7ff}
+.ponto.marcador svg{position:relative;color:#fff}
+.ponto.marcador:is(:hover,:focus-visible)::before{background:#a7480b}
+@media(max-width:600px){.ponto.marcador::before{width:29px;height:29px}.ponto.marcador svg{width:15px;height:15px}}

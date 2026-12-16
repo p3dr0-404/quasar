@@ -1,0 +1,7 @@
+# Expressões aritméticas sem ambiguidade: a precedência fica
+# codificada nos níveis <E> (soma) > <T> (produto) > <F> (fator),
+# igual à parte de expressões da gramática da linguagem Quasar.
+<E> ::= <T> | <E> ' + ' <T>
+<T> ::= <F> | <T> ' * ' <F>
+<F> ::= <Num> | '(' <E> ')'
+<Num> ::= '1' | '2' | '3' | 'x' | 'y'

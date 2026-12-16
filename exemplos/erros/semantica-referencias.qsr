@@ -1,0 +1,19 @@
+# Erros SEMÂNTICOS: o programa está correto segundo a GLC,
+# mas usa salas, objetos e variáveis que não existem.
+# (A GLC não consegue verificar isso — veja o README.)
+jogo "Teste" {
+    inicio: ponte;
+}
+
+sala ponte "Ponte" {
+    saida norte -> cozinha;
+    objeto botao "botão vermelho" {
+        ao usar {
+            energia = energia - 1;
+            dar chave_mestra;
+        }
+    }
+}
+
+sala ponte "Outra ponte" {
+}

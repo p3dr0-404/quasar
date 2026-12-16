@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quasar · Estação Kepler-9</title>
+<meta name="theme-color" content="#090e15">
+<style>
+/*ESTILO*/
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+ <defs>
+  <filter id="calor" x="-10%" y="-30%" width="120%" height="160%">
+   <feTurbulence type="fractalNoise" baseFrequency=".047 .016" numOctaves="4" seed="8" result="ruido"/>
+   <feDisplacementMap in="SourceGraphic" in2="ruido" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+ </defs>
+</svg>
+<header class="cabecalho">
+ <div class="topo limite">
+  <div class="marca"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><g transform="rotate(-29 24 24)"><circle cx="24" cy="24" r="16" stroke="#ff994f" stroke-width="3"/><path d="M9 18C-9 22 0 32 24 32s33-10 15-14c12 6-6 9-15 9S-3 24 9 18" fill="#ff994f"/><path d="m24 12 2.6 8.5L35 23l-8.4 2.5L24 34l-2.6-8.5L13 23l8.4-2.5z" fill="#fff1d8"/></g></svg>QUASAR</div>
+  <nav class="abas" role="tablist" aria-label="Seções">
+   <button class="aba-botao" role="tab" id="tab-jogar" data-ico="jogo" aria-controls="aba-jogar" aria-selected="true">Jogar</button>
+   <button class="aba-botao" role="tab" id="tab-editor" data-ico="codigo" aria-controls="aba-editor" aria-selected="false">Editor</button>
+   <button class="aba-botao" role="tab" id="tab-gramaticas" data-ico="gramatica" aria-controls="aba-gramaticas" aria-selected="false">Gramáticas</button>
+  </nav>
+  <div class="ferramentas">
+   <button id="som" class="liso" title="Ativar som" aria-label="Ativar som"></button>
+   <button data-ico="ajuda" class="liso" id="ajuda" title="Como jogar" aria-label="Como jogar"></button>
+   <button data-ico="opcoes" class="liso" id="config" title="Configurar aventura e resolver" aria-label="Opções da partida"></button>
+   <button class="botao" id="nova" data-ico="novo" title="Nova partida" aria-label="Nova partida"><span>Nova partida</span></button>
+  </div>
+ </div>
+</header>
+<dialog id="opcoes">
+ <h2>Opções da partida<button class="liso" data-fechar data-ico="fechar" aria-label="Fechar"></button></h2>
+ <div class="config">
+  <label>Aventura<select id="jogo-fonte">
+   <option value="exemplo">Estação Kepler-9</option>
+   <option value="editor">Código do editor</option>
+   <option value="gerada" disabled>Última aventura gerada</option>
+  </select></label>
+  <label>Semente dos dados<input type="number" id="jogo-semente" min="0"></label>
+  <p>Escolha a mesma semente para repetir os resultados dos dados. Iniciar uma partida ou assistir à solução substitui a partida atual.</p>
+  <div class="linha"><button class="botao" id="jogo-resolver">Resolver sozinho</button><button class="botao botao-principal" id="jogo-reiniciar">Nova partida</button></div>
+ </div>
+</dialog>
+<dialog id="registro">
+ <h2>Histórico da missão<button class="liso" data-fechar data-ico="fechar" aria-label="Fechar"></button></h2>
+ <div class="console" id="console"></div>
+</dialog>
+<dialog id="estado">
+ <h2>Variáveis do programa<button class="liso" data-fechar data-ico="fechar" aria-label="Fechar"></button></h2>
+ <table class="tabela-vars" id="painel-vars"></table>
+</dialog>
+<dialog id="janela">
+ <h2><span id="titulo-modal"></span><button class="liso" data-fechar data-ico="fechar" aria-label="Fechar"></button></h2>
+ <div id="corpo-modal"></div>
+</dialog>
+<main class="limite">
+ <section class="aba" id="aba-jogar" role="tabpanel" aria-labelledby="tab-jogar">
+  <div id="replay" hidden><span>Reproduzindo a solução</span><button id="parar" class="botao">Parar</button></div>
+  <div class="jogo-grade">
+   <article class="quadro aventura">
+    <div class="cena" id="cena">
+     <div class="arte" id="arte"></div>
+     <div id="pontos"></div>
+     <div id="painel-saidas"></div>
+     <button class="foco" id="foco" title="Ampliar cena" aria-label="Ampliar cena" data-ico="tela"></button>
+     <div class="local">
+      <div class="estacao" data-ico="satelite"><span id="nome-jogo"></span></div>
+      <h1 id="painel-sala"></h1>
+     </div>
+    </div>
+    <div class="conteudo">
+     <div id="mensagem" aria-live="polite"></div>
+     <section id="interacoes">
+      <h2 class="rotulo" data-ico="alvo">Na sala</h2>
+      <div id="painel-objetos"></div>
+     </section>
+     <form class="entrada" id="jogo-form" autocomplete="off">
+      <span class="prompt" data-ico="terminal"></span>
+      <input id="jogo-entrada" aria-label="Comando" placeholder="Digite um comando ou clique na cena…" spellcheck="false">
+      <button type="button" class="liso" id="historico" data-ico="historia" aria-label="Histórico da missão" title="Histórico da missão"></button>
+      <button class="enviar" data-ico="enviar" title="Enviar comando" aria-label="Enviar comando"></button>
+     </form>
+    </div>
+   </article>
+   <aside class="painel" aria-label="Estado do jogo">
+    <section class="quadro vitais">
+     <h2 class="rotulo" data-ico="sinais"><span id="nome-status">Sinais vitais</span><button id="variaveis" class="liso" title="Variáveis do programa" aria-label="Variáveis do programa" data-ico="variaveis"></button></h2>
+     <div id="medidores"></div>
+    </section>
+    <section class="quadro cartografia">
+     <h2 class="rotulo" data-ico="mapa"><span id="mapa-titulo">Mapa da estação</span><span id="progresso"></span></h2>
+     <div id="mapa"></div>
+     <div class="legenda-mapa"><span>Você</span><span>Visitado</span><span>Inexplorado</span></div>
+    </section>
+    <section class="quadro inventario">
+     <h2 class="rotulo" data-ico="mochila">Inventário<span id="quantidade"></span></h2>
+     <div id="painel-inventario"></div>
+    </section>
+   </aside>
+  </div>
+ </section>
+  <!-- ============================ EDITOR ============================ -->
+  <section class="aba" id="aba-editor" role="tabpanel" aria-labelledby="tab-editor" hidden>
+    <div class="barra">
+      <button class="botao botao-principal" data-ico="play" id="ed-jogar">Jogar este código</button>
+      <button class="botao" data-ico="abrir" id="ed-abrir">Abrir arquivo .qsr</button>
+      <input type="file" id="ed-arquivo" accept=".qsr,.txt" hidden>
+      <button class="botao" data-ico="pegar" id="ed-salvar">Salvar arquivo</button>
+      <button class="botao" id="ed-copiar">Copiar código</button>
+      <button class="botao" id="ed-exemplo">Voltar ao exemplo</button>
+      <span class="status empurra" id="ed-status" role="status"></span>
+    </div>
+
+    <div class="editor-grade">
+      <div class="quadro editor">
+        <div class="editor-corpo">
+          <pre class="calha" id="ed-calha" aria-hidden="true"></pre>
+          <textarea class="codigo" id="ed-codigo" spellcheck="false" aria-label="Código Quasar"></textarea>
+        </div>
+      </div>
+
+      <div class="quadro resultado">
+        <h2 class="quadro-titulo">
+          <span id="ed-titulo-resultado">Análise</span>
+          <span class="detalhe alternador" role="group" aria-label="O que mostrar">
+            <button aria-pressed="true" data-vista="erros">Erros e avisos</button>
+            <button aria-pressed="false" data-vista="tokens">Tokens do léxico</button>
+          </span>
+        </h2>
+        <div class="resultado-corpo" id="ed-resultado"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ GRAMÁTICAS ============================ -->
+  <section class="aba" id="aba-gramaticas" role="tabpanel" aria-labelledby="tab-gramaticas" hidden>
+    <div class="barra">
+      <label>Gramática
+        <select id="gr-escolha">
+          <option value="exemplos/expressoes.glc">Expressões aritméticas</option>
+          <option value="exemplos/anbn.glc">aⁿbⁿ</option>
+          <option value="exemplos/fabula.glc">Gerador de fábulas</option>
+          <option value="aventura.glc">Gerador de aventuras Quasar</option>
+        </select>
+      </label>
+      <label>Semente <input type="number" id="gr-semente" min="0" value="5"></label>
+      <label>Profundidade máxima <input type="number" id="gr-profundidade" min="1" value="4"></label>
+      <button class="botao botao-principal" data-ico="play" id="gr-gerar">Gerar</button>
+      <button class="botao" id="gr-outra">Gerar outra</button>
+      <span class="status empurra" id="gr-status" role="status"></span>
+    </div>
+
+    <div class="gram-grade">
+      <div class="gram-esquerda">
+        <div class="quadro editor">
+          <h2 class="quadro-titulo">Regras <span class="detalhe">pode editar</span></h2>
+          <div class="editor-corpo">
+            <pre class="calha" id="gr-calha" aria-hidden="true"></pre>
+            <textarea class="codigo" id="gr-codigo" spellcheck="false" aria-label="Regras da gramática"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="gram-direita">
+        <div class="quadro">
+          <h2 class="quadro-titulo">Cadeia gerada <span class="detalhe" id="gr-tamanho"></span></h2>
+          <pre class="cadeia vazia" id="gr-cadeia">Clique em Gerar.</pre>
+          <div class="acoes-cadeia" id="gr-acoes" hidden>
+            <button class="botao botao-principal" id="gr-jogar">Jogar esta aventura</button>
+            <button class="botao" id="gr-editor">Abrir no editor</button>
+            <span class="status ok">A cadeia é um programa Quasar válido.</span>
+          </div>
+        </div>
+
+        <div class="quadro">
+          <h2 class="quadro-titulo">Derivação mais à esquerda</h2>
+          <div class="derivacao-corpo">
+            <div>
+              <div class="forma" id="gr-forma"></div>
+              <div class="regra" id="gr-regra"></div>
+            </div>
+            <div class="pilha">
+              <h4>Pilha (topo em cima)</h4>
+              <ol id="gr-pilha"></ol>
+              <div class="fundo">fundo</div>
+            </div>
+          </div>
+          <div class="passos">
+            <button class="botao botao-pequeno" id="gr-inicio" aria-label="Primeiro passo">⏮</button>
+            <button class="botao botao-pequeno" id="gr-anterior" aria-label="Passo anterior">◀</button>
+            <button class="botao botao-pequeno" id="gr-tocar">Animar</button>
+            <button class="botao botao-pequeno" id="gr-proximo" aria-label="Próximo passo">▶</button>
+            <button class="botao botao-pequeno" id="gr-fim" aria-label="Último passo">⏭</button>
+            <input type="range" id="gr-passo" min="0" max="0" value="0" aria-label="Passo da derivação">
+            <span class="contador" id="gr-contador"></span>
+          </div>
+          <p class="nota">O gerador usa a mesma pilha do autômato da construção GLC → AP (Sipser, Lema 2.21): um não-terminal no topo é trocado por uma regra sorteada, e um terminal no topo é escrito na saída.</p>
+        </div>
+
+        <div class="quadro arvore-quadro">
+          <h2 class="quadro-titulo">Árvore de derivação
+            <label class="detalhe"><input type="checkbox" id="gr-terminais" checked> mostrar terminais</label>
+          </h2>
+          <div class="legenda">
+            <span class="l-atual">expandindo agora</span>
+            <span class="l-pendente">ainda na pilha</span>
+            <span class="l-terminal">terminal</span>
+          </div>
+          <div class="arvore-rolagem" id="gr-arvore"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
+

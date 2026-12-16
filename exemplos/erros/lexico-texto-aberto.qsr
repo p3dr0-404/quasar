@@ -1,0 +1,4 @@
+# Erro LÉXICO: texto sem aspas de fechamento
+jogo "Teste {
+    inicio: sala1;
+}

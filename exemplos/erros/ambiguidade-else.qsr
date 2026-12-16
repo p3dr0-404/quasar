@@ -1,0 +1,17 @@
+# Por que 'se' exige chaves? Sem elas, este trecho seria AMBÍGUO
+# (problema do "dangling else"): o 'senao' pertence a qual 'se'?
+#
+#     se a se b dizer "x"; senao dizer "y";
+#
+# Em Quasar isso nem passa pelo parser:
+jogo "Teste" {
+    inicio: s;
+    var a = verdadeiro;
+    var b = falso;
+}
+
+sala s "Sala" {
+    ao entrar {
+        se a se b { dizer "x"; } senao { dizer "y"; }
+    }
+}

@@ -1,0 +1,165 @@
+# =====================================================================
+#  Gramática Livre de Contexto da linguagem QUASAR
+#  (DSL para aventuras de texto / RPG)
+# =====================================================================
+#
+#  G = (V, Σ, R, S)
+#    V  = não-terminais, escritos como <Nome>
+#    Σ  = terminais: palavras-chave e símbolos entre aspas simples,
+#         mais as classes de tokens produzidas pelo léxico:
+#           ID      identificador        (ex.: ponte, cartao_acesso)
+#           NUM     número inteiro       (ex.: 42)
+#           STRING  texto entre aspas    (ex.: "Olá, tripulante")
+#    S  = <Programa>
+#    ε  = cadeia vazia
+#
+#  A gramática é LL(1): olhando só o próximo token, o parser sempre
+#  sabe qual produção usar. Por isso cada não-terminal abaixo vira
+#  exatamente uma função em src/parser.js.
+#
+#  As repetições usam recursão à direita  (X → Y X | ε)  em vez de
+#  recursão à esquerda (X → X Y | ε), porque um parser descendente
+#  recursivo entraria em laço infinito com recursão à esquerda.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Estrutura geral
+# ---------------------------------------------------------------------
+<Programa>     ::= <Cabecalho> <Salas>
+
+<Cabecalho>    ::= 'jogo' STRING '{' <Configs> '}'
+
+<Configs>      ::= <Config> <Configs>
+                 | ε
+
+<Config>       ::= 'inicio' ':' ID ';'
+                 | 'intro' STRING ';'
+                 | 'var' ID '=' <Expr> ';'
+
+<Salas>        ::= <Sala> <Salas>
+                 | ε
+
+# ---------------------------------------------------------------------
+# Salas e objetos
+# ---------------------------------------------------------------------
+<Sala>         ::= 'sala' ID STRING '{' <MembrosSala> '}'
+
+<MembrosSala>  ::= <MembroSala> <MembrosSala>
+                 | ε
+
+<MembroSala>   ::= 'descricao' STRING ';'
+                 | <Saida>
+                 | <Objeto>
+                 | <Gatilho>
+
+<Saida>        ::= 'saida' ID '->' ID <Guarda> ';'
+
+<Guarda>       ::= 'se' <Expr> <Bloqueio>
+                 | ε
+
+<Bloqueio>     ::= 'senao' STRING
+                 | ε
+
+<Objeto>       ::= 'objeto' ID STRING '{' <MembrosObj> '}'
+
+<MembrosObj>   ::= <MembroObj> <MembrosObj>
+                 | ε
+
+<MembroObj>    ::= 'descricao' STRING ';'
+                 | 'pegavel' ';'
+                 | 'oculto' ';'
+                 | <Gatilho>
+
+<Gatilho>      ::= 'ao' <Evento> <Bloco>
+
+<Evento>       ::= 'entrar' | 'examinar' | 'pegar' | 'usar' | 'falar'
+
+# ---------------------------------------------------------------------
+# Comandos (o "código" executado quando um evento acontece)
+# ---------------------------------------------------------------------
+<Bloco>        ::= '{' <Comandos> '}'
+
+<Comandos>     ::= <Comando> <Comandos>
+                 | ε
+
+<Comando>      ::= 'dizer' <Expr> ';'
+                 | ID '=' <Expr> ';'
+                 | <Se>
+                 | 'ir' ID ';'
+                 | 'dar' ID ';'
+                 | 'remover' ID ';'
+                 | 'revelar' ID ';'
+                 | 'vitoria' STRING ';'
+                 | 'derrota' STRING ';'
+
+# As chaves são obrigatórias em 'se' e 'senao'. Isso elimina a
+# ambiguidade clássica do "dangling else":
+#     se a se b X senao Y      <- de qual 'se' é o 'senao'?
+# Com chaves, cada 'senao' tem um único 'se' possível.
+<Se>           ::= 'se' <Expr> <Bloco> <Senao>
+
+<Senao>        ::= 'senao' <Bloco>
+                 | 'senao' <Se>
+                 | ε
+
+# ---------------------------------------------------------------------
+# Expressões
+#
+# A precedência dos operadores está codificada na própria gramática:
+# cada nível de precedência é um não-terminal. Quanto mais "fundo"
+# o não-terminal, mais forte o operador (ex.: * antes de +).
+# Isso torna a gramática NÃO ambígua: 1 + 2 * 3 tem uma única
+# árvore de derivação.
+# ---------------------------------------------------------------------
+<Expr>         ::= <Ou>
+
+<Ou>           ::= <E> <OuResto>
+<OuResto>      ::= 'ou' <E> <OuResto>
+                 | ε
+
+<E>            ::= <Nao> <EResto>
+<EResto>       ::= 'e' <Nao> <EResto>
+                 | ε
+
+<Nao>          ::= 'nao' <Nao>
+                 | <Comparacao>
+
+<Comparacao>   ::= <Soma> <CompResto>
+<CompResto>    ::= <OpRel> <Soma>
+                 | ε
+<OpRel>        ::= '==' | '!=' | '<' | '<=' | '>' | '>='
+
+<Soma>         ::= <Termo> <SomaResto>
+<SomaResto>    ::= '+' <Termo> <SomaResto>
+                 | '-' <Termo> <SomaResto>
+                 | ε
+
+<Termo>        ::= <Unario> <TermoResto>
+<TermoResto>   ::= '*' <Unario> <TermoResto>
+                 | '/' <Unario> <TermoResto>
+                 | '%' <Unario> <TermoResto>
+                 | ε
+
+<Unario>       ::= '-' <Unario>
+                 | <Primario>
+
+<Primario>     ::= NUM
+                 | STRING
+                 | 'verdadeiro'
+                 | 'falso'
+                 | ID
+                 | 'tem' ID
+                 | 'em' ID
+                 | 'sorteio' '(' <Expr> ')'
+                 | '(' <Expr> ')'
+
+# ---------------------------------------------------------------------
+# Léxico (parte REGULAR da linguagem — reconhecida por um AFD)
+# ---------------------------------------------------------------------
+#   ID      = letra (letra | dígito | '_')*
+#   NUM     = dígito dígito*
+#   STRING  = '"' (qualquer caractere exceto '"' e quebra de linha,
+#                  ou sequências \" \\ \n)* '"'
+#   comentários: '#' ou '//' até o fim da linha (ignorados)
+#   palavras-chave aceitam acento: descrição, senão, não, início,
+#   saída, pegável, vitória  ==  descricao, senao, nao, ...

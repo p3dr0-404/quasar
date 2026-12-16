@@ -1,0 +1,295 @@
+# =====================================================================
+#  GLC que GERA AVENTURAS DE FICÇÃO CIENTÍFICA
+#
+#  Cada cadeia desta linguagem é um PROGRAMA QUASAR completo e válido.
+#  O comando  quasar nova-aventura  sorteia uma derivação desta
+#  gramática e passa o resultado pelo parser da linguagem Quasar.
+#  Ou seja: uma GLC escreve programas aceitos por outra GLC.
+#
+#  Limitação interessante (e proposital):
+#  uma GLC NÃO consegue garantir que um nome sorteado lá no começo
+#  seja REPETIDO igualzinho lá no final — isso seria como gerar a
+#  linguagem { ww }, que não é livre de contexto. Por isso:
+#    - os identificadores das salas e objetos são fixos (s1..s4,
+#      chave, ferramenta, obstaculo...); só os textos variam;
+#    - as direções das saídas são fixas (norte/sul, leste/oeste),
+#      porque a volta precisa ser o "espelho" da ida;
+#    - os textos de uma sala nunca citam o nome sorteado em outra.
+#
+#  Estrutura do mapa:   s1 --norte--> s2 --leste--> s3 --norte--> s4
+# =====================================================================
+
+<Aventura> ::= <Cabecalho> <Sala1> <Sala2> <Sala3> <Sala4>
+
+# ---------------------------------------------------------------------
+#  Cabeçalho
+# ---------------------------------------------------------------------
+<Cabecalho> ::= 'jogo "' <NomeMissao> '" {\n'
+                '    inicio: s1;\n'
+                '    intro "' <Intro> '";\n'
+                '    var vida = 3;\n'
+                '    var obstaculo_vencido = falso;\n'
+                '    var codigo_conhecido = falso;\n'
+                '    var perigo_ativo = verdadeiro;\n'
+                '}\n\n'
+
+<NomeMissao> ::= <TipoNave> ' ' <NomeProprio>
+               | 'Missão ' <NomeProprio>
+
+<TipoNave>   ::= 'Nave' | 'Estação' | 'Cargueiro' | 'Sonda' | 'Colônia' | 'Base Lunar'
+
+<NomeProprio> ::= <Raiz> | <Raiz> '-' <Numero>
+<Raiz>       ::= 'Andrômeda' | 'Prometeu' | 'Ícaro' | 'Valquíria' | 'Hélios'
+               | 'Tupã' | 'Jaci' | 'Caipora' | 'Órion' | 'Iracema' | 'Kepler'
+
+# Recursão: números com quantidade arbitrária de dígitos
+<Numero>     ::= <Digito> | <Digito> <Numero>
+<Digito>     ::= '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '0'
+
+<Intro>      ::= <Despertar> ' ' <Problema> ' Encontre uma saída antes que seja tarde.\\nDigite ajuda para ver os comandos.'
+
+<Despertar>  ::= 'Você acorda com o som de um alarme.'
+               | 'Uma explosão abafada te arranca do sono.'
+               | 'Você recupera a consciência no chão frio de metal.'
+               | 'A gravidade artificial falha por um instante e você acorda flutuando.'
+
+<Problema>   ::= 'A inteligência artificial da nave parou de responder.'
+               | 'Um vazamento de radiação está se espalhando pelos módulos.'
+               | 'Algo escapou do laboratório de xenobiologia.'
+               | 'Piratas espaciais abordaram a nave durante a noite.'
+               | 'O reator principal está entrando em colapso.'
+
+# ---------------------------------------------------------------------
+#  Sala 1 — ponto de partida: tem a CHAVE (às vezes escondida)
+# ---------------------------------------------------------------------
+<Sala1> ::= 'sala s1 "' <NomeSala> '" {\n'
+            '    descricao "' <DescricaoSala> '";\n'
+            '    saida norte -> s2;\n'
+            <EstacaoMedica>
+            <ObjetoChave>
+            '}\n\n'
+
+<EstacaoMedica> ::= '    objeto medico "' <NomeMedico> '" {\n'
+                    '        descricao "Um equipamento de cura automática.";\n'
+                    '        ao usar { vida = 3; dizer "Você se sente renovado. Vida: " + vida; }\n'
+                    '    }\n'
+
+<NomeMedico> ::= 'estação médica' | 'cápsula de regeneração' | 'robô enfermeiro'
+
+<ObjetoChave> ::= <ChaveVisivel> | <ChaveEscondida>
+
+<ChaveVisivel> ::= '    objeto chave "' <NomeChave> '" {\n'
+                   '        pegavel;\n'
+                   '        descricao "' <DescChave> '";\n'
+                   '    }\n'
+
+<ChaveEscondida> ::= '    objeto recipiente "' <NomeRecipiente> '" {\n'
+                     '        descricao "' <DescRecipiente> '";\n'
+                     '        ao examinar { revelar chave; dizer "Lá dentro há algo que pode ser útil."; }\n'
+                     '    }\n'
+                     '    objeto chave "' <NomeChave> '" {\n'
+                     '        oculto;\n'
+                     '        pegavel;\n'
+                     '        descricao "' <DescChave> '";\n'
+                     '    }\n'
+
+<NomeChave>   ::= 'cartão magnético' | 'chip de identificação' | 'chave criptográfica'
+                | 'crachá do comandante' | 'token de acesso'
+<DescChave>   ::= 'Deve abrir alguma porta da nave.' | 'Tem um símbolo de acesso restrito.'
+                | 'Ainda funciona, apesar dos arranhões.'
+<NomeRecipiente> ::= 'armário amassado' | 'caixa de suprimentos' | 'mochila abandonada' | 'gaveta emperrada'
+<DescRecipiente> ::= 'Parece que alguém saiu com muita pressa.' | 'Está entreaberto.' | 'Tem marcas de queimado.'
+
+# ---------------------------------------------------------------------
+#  Sala 2 — porta trancada para o leste, FERRAMENTA, NOTA com código
+#           e às vezes um PERSONAGEM ou um PERIGO
+# ---------------------------------------------------------------------
+<Sala2> ::= 'sala s2 "' <NomeSala> '" {\n'
+            '    descricao "' <DescricaoSala> '";\n'
+            '    saida sul -> s1;\n'
+            '    saida leste -> s3 se tem chave senao "' <MsgTrancada> '";\n'
+            <Perigo>
+            <Ferramenta>
+            <Nota>
+            <Personagem>
+            '}\n\n'
+
+<MsgTrancada> ::= 'A porta está trancada. Precisa de algum tipo de acesso.'
+                | 'Um painel vermelho pisca: ACESSO NEGADO.'
+                | 'A comporta não se move sem autorização.'
+
+<Perigo> ::= ε
+           | '    ao entrar {\n'
+             '        se perigo_ativo {\n'
+             '            perigo_ativo = falso;\n'
+             '            vida = vida - 1;\n'
+             '            dizer "' <MsgPerigo> ' Vida: " + vida;\n'
+             '        }\n'
+             '    }\n'
+
+<MsgPerigo> ::= 'Uma descarga elétrica atravessa o chão!'
+              | 'Um jato de vapor escaldante te atinge!'
+              | 'Destroços caem do teto em cima de você!'
+
+<Ferramenta> ::= '    objeto ferramenta "' <NomeFerramenta> '" {\n'
+                 '        pegavel;\n'
+                 '        descricao "' <DescFerramenta> '";\n'
+                 '    }\n'
+
+<NomeFerramenta> ::= 'pistola de plasma' | 'chave inglesa' | 'bastão de choque'
+                   | 'cortador a laser' | 'extintor pesado'
+<DescFerramenta> ::= 'Pode ser útil numa emergência.' | 'Pesado, mas confiável.' | 'A bateria ainda está carregada.'
+
+<Nota> ::= '    objeto nota "' <NomeNota> '" {\n'
+           '        descricao "Alguém deixou uma mensagem.";\n'
+           '        ao examinar {\n'
+           '            codigo_conhecido = verdadeiro;\n'
+           '            dizer "' <TextoNota> '";\n'
+           '        }\n'
+           '    }\n'
+
+<NomeNota>  ::= 'tablet rachado' | 'bilhete amassado' | 'gravação de voz' | 'diário de bordo'
+<TextoNota> ::= 'Se a porta travar, o código de emergência é ' <Codigo> '.'
+              | 'Não confie na IA. Código manual: ' <Codigo> '.'
+              | 'Lembrete: trocar a senha ' <Codigo> ' algum dia.'
+<Codigo>    ::= <Digito> <Digito> <Digito> <Digito>
+
+<Personagem> ::= ε
+               | '    objeto npc "' <NomeNpc> '" {\n'
+                 '        descricao "' <DescNpc> '";\n'
+                 '        ao falar { dizer "' <FalaNpc> '"; }\n'
+                 '    }\n'
+
+<NomeNpc>  ::= 'androide quebrado' | 'tripulante ferido' | 'gato da nave' | 'holograma do capitão'
+<DescNpc>  ::= 'Parece querer dizer alguma coisa.' | 'Olha para você com atenção.'
+<FalaNpc>  ::= 'Leia as mensagens que encontrar. Os códigos importam.'
+             | 'Não enfrente nada de mãos vazias.'
+             | 'Se estiver ferido, volte para onde você acordou.'
+             | 'Miau.'
+
+# ---------------------------------------------------------------------
+#  Sala 3 — o OBSTÁCULO que bloqueia o norte (3 tipos de desafio)
+# ---------------------------------------------------------------------
+<Sala3> ::= 'sala s3 "' <NomeSala> '" {\n'
+            '    descricao "' <DescricaoSala> '";\n'
+            '    saida oeste -> s2;\n'
+            '    saida norte -> s4 se obstaculo_vencido senao "' <MsgBloqueio> '";\n'
+            <Obstaculo>
+            '}\n\n'
+
+<MsgBloqueio> ::= 'Algo bloqueia o caminho para o norte.' | 'Você não consegue passar ainda.'
+
+<Obstaculo> ::= <Combate> | <Enigma> | <Negociacao>
+
+# --- Desafio 1: combate (RPG) com sorteio ---
+<Combate> ::= '    objeto obstaculo "' <NomeInimigo> '" {\n'
+              '        descricao "' <DescInimigo> ' (Talvez dê para atacar.)";\n'
+              '        ao usar {\n'
+              '            se obstaculo_vencido {\n'
+              '                dizer "Já está fora de combate.";\n'
+              '            } senao se tem ferramenta {\n'
+              '                se sorteio(6) >= 3 {\n'
+              '                    obstaculo_vencido = verdadeiro;\n'
+              '                    dizer "' <MsgGolpe> '";\n'
+              '                } senao {\n'
+              '                    vida = vida - 1;\n'
+              '                    dizer "' <MsgDano> ' Vida: " + vida;\n'
+              '                    se vida <= 0 { derrota "' <MsgDerrota> '"; }\n'
+              '                }\n'
+              '            } senao {\n'
+              '                dizer "Atacar de mãos vazias seria suicídio.";\n'
+              '            }\n'
+              '        }\n'
+              '    }\n'
+
+<NomeInimigo> ::= 'robô de segurança' | 'criatura alienígena' | 'pirata espacial' | 'drone de combate'
+<DescInimigo> ::= 'Bloqueia a passagem e parece hostil.' | 'Rosna para você.' | 'Os sensores dele brilham em vermelho.'
+<MsgGolpe>    ::= 'Um golpe certeiro! O caminho para o norte está livre.'
+                | 'Acertou em cheio! O inimigo recua e foge.'
+<MsgDano>     ::= 'Você erra e leva um golpe!' | 'O contra-ataque te acerta!'
+<MsgDerrota>  ::= 'Você cai e tudo fica escuro.' | 'Sua missão termina aqui.'
+
+# --- Desafio 2: enigma com o código da nota ---
+<Enigma> ::= '    objeto obstaculo "' <NomeTrava> '" {\n'
+             '        descricao "Pede um código de quatro dígitos.";\n'
+             '        ao usar {\n'
+             '            se codigo_conhecido {\n'
+             '                obstaculo_vencido = verdadeiro;\n'
+             '                dizer "Você digita o código da mensagem. A passagem se abre!";\n'
+             '            } senao {\n'
+             '                dizer "Você tenta números ao acaso. CÓDIGO INVÁLIDO.";\n'
+             '            }\n'
+             '        }\n'
+             '    }\n'
+
+<NomeTrava> ::= 'painel com teclado' | 'cofre de pressão' | 'terminal de segurança'
+
+# --- Desafio 3: negociação (precisa da ferramenta como prova de força) ---
+<Negociacao> ::= '    objeto obstaculo "' <NomeNegociador> '" {\n'
+                 '        descricao "Não parece agressivo, mas também não sai do caminho.";\n'
+                 '        ao falar {\n'
+                 '            se tem ferramenta e codigo_conhecido {\n'
+                 '                obstaculo_vencido = verdadeiro;\n'
+                 '                dizer "' <MsgAcordo> '";\n'
+                 '            } senao se tem ferramenta {\n'
+                 '                dizer "Interessante isso que você carrega. Mas quem me garante que você é da tripulação? Qual é o código?";\n'
+                 '            } senao {\n'
+                 '                dizer "Volte quando estiver armado e souber o código. Ninguém passa por aqui à toa.";\n'
+                 '            }\n'
+                 '        }\n'
+                 '    }\n'
+
+<NomeNegociador> ::= 'mercenário entediado' | 'androide guardião' | 'alienígena diplomata'
+<MsgAcordo> ::= 'Certo, você é dos nossos. Pode passar.' | 'Código correto. Liberando a passagem.'
+
+# ---------------------------------------------------------------------
+#  Sala 4 — o final
+# ---------------------------------------------------------------------
+<Sala4> ::= 'sala s4 "' <NomeSalaFinal> '" {\n'
+            '    descricao "' <DescricaoFinal> '";\n'
+            '    saida sul -> s3;\n'
+            <Final>
+            '}\n'
+
+<NomeSalaFinal>  ::= 'Hangar de Fuga' | 'Módulo de Comunicação' | 'Sala do Reator' | 'Ponte de Comando'
+<DescricaoFinal> ::= 'Você chegou ao coração da nave.' | 'Luzes de emergência iluminam o último módulo.'
+
+<Final> ::= '    ao entrar { vitoria "' <MsgVitoria> '"; }\n'
+          | '    objeto final "' <NomeObjetoFinal> '" {\n'
+            '        descricao "É isso que você veio buscar.";\n'
+            '        ao usar { vitoria "' <MsgVitoria> '"; }\n'
+            '    }\n'
+
+<NomeObjetoFinal> ::= 'cápsula de fuga' | 'transmissor de emergência' | 'botão de reinício do reator'
+<MsgVitoria> ::= 'Você conseguiu! A tripulação está salva.'
+               | 'Missão cumprida. A Terra recebe seu sinal.'
+               | 'Você escapa no último segundo. Que aventura!'
+
+# ---------------------------------------------------------------------
+#  Gerador de nomes e descrições de salas (com recursão)
+# ---------------------------------------------------------------------
+# CONCORDÂNCIA DE GÊNERO: se fosse  <NomeSala> ::= <TipoSala> ' ' <Adjetivo>
+# sairiam coisas como "Estufa Escuro". Como o gênero só tem DOIS valores
+# (um conjunto finito), dá para resolver dentro da GLC duplicando os
+# não-terminais: um caminho masculino e um feminino. (Já copiar um nome
+# arbitrário, como na linguagem { ww }, não dá — veja o topo do arquivo.)
+<NomeSala>  ::= <TipoSalaM> ' ' <AdjetivoM>
+              | <TipoSalaF> ' ' <AdjetivoF>
+<TipoSalaM> ::= 'Laboratório' | 'Corredor' | 'Depósito' | 'Refeitório' | 'Observatório' | 'Alojamento'
+<TipoSalaF> ::= 'Enfermaria' | 'Estufa' | 'Sala de Máquinas' | 'Cozinha' | 'Biblioteca'
+<AdjetivoM> ::= 'Escuro' | 'Abandonado' | 'Inundado' | 'Congelado' | 'Silencioso' | 'em Chamas' | 'Principal'
+<AdjetivoF> ::= 'Escura' | 'Abandonada' | 'Inundada' | 'Congelada' | 'Silenciosa' | 'em Chamas' | 'Principal'
+
+# Uma descrição é uma ou mais frases: recursão à direita.
+# A alternativa <Frase> aparece duas vezes de propósito: o sorteio é
+# uniforme entre as alternativas, então isso funciona como um "peso"
+# e deixa as descrições mais curtas (em média 1,5 frase).
+<DescricaoSala> ::= <Frase> | <Frase> | <Frase> ' ' <DescricaoSala>
+<Frase> ::= 'As luzes piscam sem parar.'
+          | 'Há destroços espalhados pelo chão.'
+          | 'Você ouve um zumbido metálico.'
+          | 'Pela janela se vê um planeta azul.'
+          | 'O ar cheira a ozônio.'
+          | 'Cabos soltam faíscas nas paredes.'
+          | 'Uma voz robótica repete números sem sentido.'
+          | 'Gotas de água flutuam no ar.'

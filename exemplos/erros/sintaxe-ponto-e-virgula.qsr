@@ -1,0 +1,9 @@
+# Erro de SINTAXE: falta ';' depois da descrição
+jogo "Teste" {
+    inicio: sala1;
+}
+
+sala sala1 "Sala de teste" {
+    descricao "Uma sala vazia"
+    saida norte -> sala1;
+}

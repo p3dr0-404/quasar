@@ -1,0 +1,4 @@
+# A linguagem { aⁿbⁿ | n ≥ 0 } — o exemplo clássico de linguagem
+# livre de contexto que NÃO é regular (prova: lema do bombeamento).
+# É a mesma estrutura de '{' ... '}' aninhados na linguagem Quasar.
+<S> ::= 'a' <S> 'b' | ε

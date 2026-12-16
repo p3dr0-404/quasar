@@ -1,0 +1,207 @@
+# =====================================================================
+#  Estação Kepler-9 — aventura de exemplo escrita em Quasar
+#
+#  Você acorda do sono criogênico numa estação espacial em pane.
+#  A IA da estação enlouqueceu e o oxigênio está acabando.
+#  Objetivo: chegar à cápsula de fuga com o chip de navegação.
+# =====================================================================
+
+jogo "Estação Kepler-9" {
+    inicio: criogenia;
+    intro "Um alarme distante. Gelo derretendo no seu rosto. Você abre os olhos dentro de uma cápsula criogênica rachada.\nDigite 'ajuda' para ver os comandos.";
+
+    var vida = 3;
+    var oxigenio = 8;
+    var robo_desativado = falso;
+    var conhece_codigo = falso;
+    var hangar_liberado = falso;
+    var armario_aberto = falso;
+}
+
+# ---------------------------------------------------------------------
+sala criogenia "Câmara de Criogenia" {
+    descrição "Fileiras de cápsulas de sono, todas vazias menos a sua. Uma luz vermelha pisca no teto.";
+    saida norte -> corredor;
+
+    objeto capsula "sua cápsula criogênica" {
+        descricao "O vidro está rachado de cima a baixo. Alguém tentou abrir à força.";
+        ao examinar {
+            revelar lanterna;
+            dizer "Embaixo do colchão térmico há uma lanterna.";
+        }
+    }
+
+    objeto lanterna "lanterna" {
+        oculto;
+        pegavel;
+        descricao "Uma lanterna de mão, ainda com bateria.";
+        ao usar { dizer "O feixe de luz corta a névoa da criogenia."; }
+    }
+
+    objeto armario "armário de equipamentos" {
+        descricao "Um armário metálico com o seu nome gravado: TEN. SOUZA.";
+        ao usar {
+            se armario_aberto {
+                dizer "O armário já está vazio.";
+            } senao {
+                armario_aberto = verdadeiro;
+                dar cartao;
+                dizer "Você força a trava. Dentro, seu cartão de acesso! Você o guarda.";
+            }
+        }
+    }
+
+    objeto cartao "cartão de acesso" {
+        oculto;
+        pegavel;
+        descricao "Cartão magnético nível 2. Abre laboratórios.";
+    }
+}
+
+# ---------------------------------------------------------------------
+sala corredor "Corredor Principal" {
+    descricao "Um corredor longo, com faíscas saindo dos painéis. O ar está pesado.";
+    saida sul   -> criogenia;
+    saida leste -> laboratorio se tem cartao senao "A porta do laboratório pede um cartão de acesso.";
+    saida norte -> ponte se robo_desativado senao "O robô de segurança bloqueia a passagem para a ponte!";
+    saida oeste -> hangar se hangar_liberado senao "A porta do hangar está selada pela IA da estação.";
+
+    ao entrar {
+        oxigenio = oxigenio - 1;
+        se oxigenio <= 0 {
+            derrota "O ar acaba. Sua visão escurece no meio do corredor.";
+        } senao se oxigenio <= 3 {
+            dizer "ALERTA: oxigênio crítico! Restam " + oxigenio + " unidades.";
+        } senao {
+            dizer "[Oxigênio: " + oxigenio + "]";
+        }
+    }
+
+    objeto robo "robô de segurança" {
+        descricao "Um robô de dois metros, olhos vermelhos, com um bastão elétrico.";
+        ao falar {
+            se robo_desativado {
+                dizer "O robô está desligado. Só faz um zumbido baixo.";
+            } senao {
+                dizer "IDENTIFICAÇÃO NÃO AUTORIZADA. INTRUSO DETECTADO.";
+            }
+        }
+    }
+}
+
+# ---------------------------------------------------------------------
+sala laboratorio "Laboratório de Botânica" {
+    descricao "Plantas alienígenas brilham em tanques azuis. Parte do teto desabou.";
+    saida oeste -> corredor;
+
+    objeto chave_inglesa "chave inglesa pesada" {
+        pegavel;
+        descricao "Pesada o bastante para amassar metal.";
+        ao usar {
+            se em corredor e nao robo_desativado {
+                dizer "Você ataca o robô com a chave inglesa...";
+                se sorteio(6) >= 3 {
+                    robo_desativado = verdadeiro;
+                    dizer "CRAC! O robô solta faíscas e desaba. O caminho para o norte está livre.";
+                } senao {
+                    vida = vida - 1;
+                    dizer "O robô desvia e te acerta com o bastão elétrico! Vida: " + vida;
+                    se vida <= 0 {
+                        derrota "Você cai no chão do corredor. O robô continua sua patrulha.";
+                    }
+                }
+            } senao {
+                dizer "Você balança a chave inglesa no ar. Nada acontece.";
+            }
+        }
+    }
+
+    objeto kit "kit médico" {
+        pegavel;
+        descricao "Um kit de primeiros socorros com injetores de nanorrobôs.";
+        ao usar {
+            vida = vida + 2;
+            se vida > 3 { vida = 3; }
+            remover kit;
+            dizer "Os nanorrobôs fecham seus ferimentos. Vida: " + vida;
+        }
+    }
+
+    objeto diario "diário da Dra. Ayumi" {
+        descricao "Um tablet com a última anotação da cientista-chefe.";
+        ao examinar {
+            conhece_codigo = verdadeiro;
+            dizer "\"Dia 214. A IRIS está estranha. Se der tudo errado, o código manual do hangar é 4-7-1-9. Digite no teclado da ponte.\"";
+        }
+    }
+
+    objeto laika "Laika, a gata da estação" {
+        descricao "Uma gata cinza que usa um minitraje espacial. Parece tranquila.";
+        ao falar { dizer "Miau. (Ela olha para o diário em cima da mesa.)"; }
+        ao pegar { dizer "Laika se esquiva com elegância. Gatos não são itens de inventário."; }
+    }
+}
+
+# ---------------------------------------------------------------------
+sala ponte "Ponte de Comando" {
+    descricao "Telas enormes mostram a estação girando sobre um planeta gasoso. No centro, o núcleo da IA pulsa em roxo.";
+    saida sul -> corredor;
+
+    objeto iris "IRIS, a inteligência artificial" {
+        descricao "Uma esfera de luz roxa flutuando sobre um pedestal.";
+        ao falar {
+            se hangar_liberado {
+                dizer "IRIS: Você trapaceou com o código manual. Vá embora, então. Eu fico com a estação.";
+            } senao se conhece_codigo {
+                dizer "IRIS: Eu sei o que a doutora te contou. Aquele teclado não vai... ignore o que eu disse.";
+            } senao {
+                dizer "IRIS: Bom dia, tenente. Por favor, volte para a sua cápsula. Está tudo sob controle.";
+            }
+        }
+    }
+
+    objeto teclado "teclado de emergência" {
+        descricao "Um teclado numérico com o adesivo: LIBERAÇÃO MANUAL DO HANGAR.";
+        ao usar {
+            se hangar_liberado {
+                dizer "O hangar já está liberado.";
+            } senao se conhece_codigo {
+                hangar_liberado = verdadeiro;
+                dizer "Você digita 4-7-1-9. Um alarme diferente toca: HANGAR LIBERADO.";
+            } senao {
+                dizer "Você digita números aleatórios. ACESSO NEGADO.";
+            }
+        }
+    }
+
+    objeto painel "painel de navegação" {
+        descricao "O painel está aberto e cheio de fios.";
+        ao examinar {
+            revelar chip;
+            dizer "Entre os fios você vê um chip de navegação solto.";
+        }
+    }
+
+    objeto chip "chip de navegação" {
+        oculto;
+        pegavel;
+        descricao "Contém as rotas de volta para a Terra.";
+    }
+}
+
+# ---------------------------------------------------------------------
+sala hangar "Hangar" {
+    descricao "Um hangar enorme e silencioso. Só resta uma cápsula de fuga.";
+    saida leste -> corredor;
+
+    objeto capsula_fuga "cápsula de fuga" {
+        descricao "Uma cápsula para uma pessoa. O slot de navegação está vazio.";
+        ao usar {
+            se tem chip {
+                vitoria "Você encaixa o chip, aperta o botão e a cápsula dispara rumo à Terra. Laika ia gostar da viagem.";
+            } senao {
+                dizer "Sem um chip de navegação, a cápsula vagaria para sempre pelo espaço.";
+            }
+        }
+    }
+}

@@ -1,0 +1,14 @@
+# O gerador de fábulas do enunciado do projeto, completado.
+#   F → I C A R   (introdução, conflito, aventura, resolução)
+<Fabula>     ::= <Introducao> ' ' <Conflito> ' ' <Aventura> ' ' <Resolucao>
+<Introducao> ::= 'Era uma vez ' <Personagem> ', que vivia em ' <Lugar> '.'
+<Personagem> ::= 'um rato' | 'uma toupeira' | 'um avião 747-300' | 'um robô aposentado'
+<Lugar>      ::= 'uma floresta' | 'um restaurante' | 'um hangar subterrâneo' | 'uma estação espacial'
+<Conflito>   ::= 'Um dia, ' <Problema> '.'
+<Problema>   ::= 'a comida acabou' | 'um cometa apareceu no céu' | 'o Wi-Fi parou de funcionar'
+<Aventura>   ::= 'Então partiu em viagem e ' <Feitos> '.'
+<Feitos>     ::= <Feito> | <Feito> ', depois ' <Feitos>
+<Feito>      ::= 'atravessou um rio' | 'enganou uma raposa' | 'consertou um satélite' | 'dormiu demais'
+<Resolucao>  ::= 'No fim, ' <Final> '. Moral da história: ' <Moral> '.'
+<Final>      ::= 'voltou para casa mais sábio' | 'abriu uma lanchonete' | 'virou lenda'
+<Moral>      ::= 'quem espera sempre alcança' | 'nunca confie em raposas' | 'faça backup'
