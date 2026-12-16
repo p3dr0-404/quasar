@@ -253,4 +253,7 @@ A limitação da seção 5 aparece aqui de novo. Como uma GLC não consegue repe
 
 ## Uso de ferramentas baseadas em LLMs
 
-> *(Seção para o grupo preencher: quais ferramentas foram usadas, em quais partes e como o código gerado foi revisado e entendido. O enunciado pede que isso também seja explicado no vídeo.)*
+| Ferramenta | Onde foi usada |
+|---|---|
+| **Claude Code** | Geração do código em JavaScript (`src/`), das gramáticas (`gramaticas/`) e dos testes automáticos (`test/`). |
+| **Codex** | Adaptação da interface gráfica, integração das ilustrações em HTML e CSS (`web/`) e testes do jogo. |
