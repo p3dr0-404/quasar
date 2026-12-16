@@ -2,6 +2,15 @@
 
 **Projeto 2 de Linguagens Formais e Computabilidade: Gramáticas Livres de Contexto e Autômatos de Pilha**
 
+## Integrantes
+
+- Pedro Augusto Dias de Lima
+- Gabriel Cardoso Sales
+- Lucas Freire de Lima
+- Matheus Felipe Lima Santos
+
+---
+
 Quasar é uma pequena linguagem de programação (DSL) para escrever jogos de aventura em texto, com salas, objetos, variáveis, condições, combate com dados e finais de vitória ou derrota. O projeto tem:
 
 1. **a gramática livre de contexto da linguagem** ([`gramaticas/quasar.bnf`](gramaticas/quasar.bnf));
@@ -20,8 +29,8 @@ Esta edição abre na aventura gerada com a semente 41 da gramática. O primeiro
 
 Dê **dois cliques em `quasar.html`** para jogar no navegador. As ilustrações, o código e as gramáticas estão embutidos. O jogo funciona sem Node.js e sem internet.
 
-- **Jogar** permite explorar a estação pelos círculos na cena ou pelos botões de ação. Use as setas ou clique em uma sala vizinha no mapa. As portas obedecem às condições definidas no roteiro. Para usar um item, clique nele no inventário. O painel exibe vida e oxigênio quando o programa declara essas variáveis.
-- **Editor de código:** escreva ou abra um `.qsr`. Os erros léxicos, sintáticos e semânticos aparecem enquanto você digita, com linha e coluna (clique no erro para ir até a linha). Também dá para ver a lista de **tokens do léxico**. O botão *Jogar este código* roda o seu programa.
+- **Jogar** permite explorar a estação pelos círculos na cena ou pelos botões de ação. Use as setas ou clique em uma sala vizinha no mapa. As portas obedecem às condições definidas no código da aventura. Para usar um item, clique nele no inventário. O painel exibe vida e oxigênio quando o programa declara essas variáveis.
+- **Editor de código:** escreva ou abra um `.qsr`. Os erros léxicos, sintáticos e semânticos aparecem enquanto você digita, com linha e coluna (clique no erro para ir até a linha). A análise também mostra **avisos**, como uma sala que nunca pode ser alcançada ou um jogo sem nenhum `vitoria`. Também dá para ver a lista de **tokens do léxico**. O botão *Jogar este código* roda o seu programa.
 - **Gramáticas e derivações:** escolha ou edite uma GLC e clique em *Gerar*. A aba mostra a cadeia, a **derivação mais à esquerda passo a passo**, a **pilha** do autômato e a **árvore de derivação crescendo** a cada passo (botão *Animar*). Com a gramática de aventuras, dá para jogar a aventura gerada ou abri-la no editor.
 
 ### Controles
@@ -34,7 +43,7 @@ As cinco salas da aventura original e o final de vitória usam as ilustrações 
 
 Em **Gramáticas**, selecione **Gerador de aventuras Quasar**, defina a semente, clique em **Gerar** e depois em **Jogar esta aventura**. Experimente a semente 7 com profundidade 12 para visitar um observatório congelado, um laboratório inundado, um depósito congelado e o hangar de fuga. A semente 4 começa com duas estufas em condições diferentes.
 
-Os arquivos `web/modulos-a.png`, `web/modulos-b.png` e `web/finais.png` contêm as 15 ilustrações geradas com IA para os 11 ambientes comuns e 4 ambientes finais. A interface identifica cada tipo de sala pelo começo do título e usa o adjetivo para definir a iluminação e os efeitos. Quando o mesmo tipo aparece mais de uma vez, o enquadramento varia pela ordem das salas no roteiro. Retornar a uma sala, usar o resolvedor ou abrir o mesmo código no editor preserva o cenário. A seleção visual independe do sorteio dos dados.
+Os arquivos `web/modulos-a.png`, `web/modulos-b.png` e `web/finais.png` contêm as 15 ilustrações geradas com IA para os 11 ambientes comuns e 4 ambientes finais. A interface identifica cada tipo de sala pelo começo do título e usa o adjetivo para definir a iluminação e os efeitos. Quando o mesmo tipo aparece mais de uma vez, o enquadramento varia pela ordem em que as salas foram declaradas no código. Retornar a uma sala, usar o resolvedor ou abrir o mesmo código no editor preserva o cenário. A seleção visual independe do sorteio dos dados.
 
 As salas geradas usam 38 figuras interativas. As imagens de personagens, equipamentos e objetos pequenos foram geradas com IA e estão em `web/personagens.png`, `web/maquinario.png` e `web/itens.png`. O arquivo `web/figuras.js` associa os nomes aos recortes e posiciona cada figura na sala. O interpretador controla quais objetos ficam visíveis. Os itens recolhidos aparecem no inventário. O botão de cada objeto continua disponível na lista de ações, inclusive em telas pequenas.
 
@@ -68,7 +77,7 @@ npm test
 | Comando | O que faz |
 |---|---|
 | `jogar <arq.qsr> [--semente N]` | Joga uma aventura. A semente fixa os resultados de `sorteio`. |
-| `verificar <arq.qsr>` | Só faz a análise léxica, sintática e semântica e mostra os erros. |
+| `verificar <arq.qsr>` | Só faz a análise léxica, sintática e semântica e mostra os erros e avisos. |
 | `tokens <arq.qsr>` | Mostra a saída do analisador léxico (a sequência de tokens). |
 | `resolver <arq.qsr> [--semente N]` | Busca em largura por uma sequência de comandos que vence o jogo. |
 | `gerar <gram.glc> [--quantidade K] [--semente N] [--derivacao] [--arvore] [--max-profundidade D]` | Gera cadeias com qualquer GLC. |
@@ -150,12 +159,17 @@ A gramática completa está em [`gramaticas/quasar.bnf`](gramaticas/quasar.bnf).
 |---|---|
 | `src/lexer.js` | Analisador léxico: texto → tokens |
 | `src/parser.js` | Parser descendente recursivo: tokens → AST |
-| `src/semantica.js` | Tabelas de símbolos e checagens que a GLC não faz |
+| `src/semantica.js` | Tabelas de símbolos, checagens que a GLC não faz e avisos (sala inalcançável, jogo sem vitória) |
 | `src/interpretador.js` | Motor do jogo (sem entrada/saída, então dá para testar) |
 | `src/resolvedor.js` | Busca em largura por uma solução |
 | `src/glc.js` | Leitura de arquivos `.glc`, geração de cadeias, derivação e árvore |
+| `src/erros.js` | Classe de erro única, com fase e posição no código |
+| `src/texto.js` | Funções de texto (normalizar acentos, quebrar linhas) |
 | `src/cli.js` | Linha de comando |
 | `web/` | Interface gráfica (HTML, CSS e `app.js`) |
+| `web/cenarios.js` | Escolhe a ilustração, a iluminação e o enquadramento de cada sala |
+| `web/figuras.js` | Recorta personagens e objetos das folhas de sprites e posiciona na cena |
+| `web/icones.js` | Ícones da interface |
 | `scripts/build-web.js` | Junta tudo em `quasar.html` |
 | `quasar.html` | **A interface gráfica pronta: é só abrir no navegador** |
 | `gramaticas/quasar.bnf` | **A GLC da linguagem Quasar** |
@@ -163,7 +177,7 @@ A gramática completa está em [`gramaticas/quasar.bnf`](gramaticas/quasar.bnf).
 | `gramaticas/exemplos/*.glc` | GLCs pequenas para demonstração (aⁿbⁿ, expressões, fábula) |
 | `exemplos/estacao-kepler.qsr` | Aventura de exemplo completa |
 | `exemplos/erros/*.qsr` | Programas com erros de propósito |
-| `test/*.test.js` | 29 testes automáticos (`npm test`) |
+| `test/*.test.js` | 32 testes automáticos (`npm test`) |
 
 ---
 
@@ -198,7 +212,7 @@ Um parser descendente recursivo entra em laço infinito com regras recursivas à
 
 A regra "toda sala usada em `saida norte -> X` precisa ter sido declarada com `sala X`" exige comparar dois trechos arbitrariamente distantes do texto e conferir que são **iguais**. É o mesmo tipo de restrição da linguagem **{ ww }**, que **não é livre de contexto** (prova pelo lema do bombeamento para LLCs). O mesmo vale para "variável declarada antes do uso" e "nomes não repetidos".
 
-Por isso, como em compiladores de verdade, essas checagens ficam numa fase separada (`semantica.js`), que roda depois do parser sobre a árvore já construída. Veja `exemplos/erros/semantica-referencias.qsr`: o programa pertence à linguagem da GLC (o parser aceita), mas está semanticamente errado.
+Por isso, como em compiladores de verdade, essas checagens ficam numa fase separada (`semantica.js`), que roda depois do parser sobre a árvore já construída. Essa fase também emite **avisos** que não impedem o jogo de rodar: salas que nunca podem ser alcançadas a partir da sala inicial e programas sem nenhum comando `vitoria`. Veja `exemplos/erros/semantica-referencias.qsr`: o programa pertence à linguagem da GLC (o parser aceita), mas está semanticamente errado.
 
 ### 6. Gerar cadeias também é usar uma pilha
 
@@ -234,22 +248,6 @@ Outros conceitos que aparecem no gerador:
 A gramática de aventuras também resolve a **concordância de gênero** ("Estufa Escur**a**", nunca "Estufa Escur**o**"). Isso é possível numa GLC porque o gênero tem só dois valores: basta duplicar os não-terminais (`<TipoSalaM> <AdjetivoM>` | `<TipoSalaF> <AdjetivoF>`).
 
 A limitação da seção 5 aparece aqui de novo. Como uma GLC não consegue repetir igualzinho, mais adiante, um nome sorteado antes (isso seria gerar { ww }), a gramática de aventuras usa **identificadores fixos** (`s1`..`s4`, `chave`, `ferramenta`, `obstaculo`) e **direções fixas** (a volta de `norte` precisa ser `sul`). Só os textos exibidos ao jogador são sorteados.
-
----
-
-## Roteiro de demonstração (o que mostrar no vídeo)
-
-São só sugestões de *o que mostrar*. A explicação é de vocês.
-
-1. Abrir `quasar.html` e jogar um pouco (combate, porta trancada, objeto oculto). Mostrar as variáveis mudando no painel.
-2. Abrir `gramaticas/quasar.bnf` ao lado de `src/parser.js` e mostrar que cada não-terminal virou uma função.
-3. `node src/cli.js tokens exemplos/estacao-kepler.qsr | head -30`: a parte regular.
-4. `node src/cli.js verificar exemplos/erros/<arquivo>.qsr` para cada tipo de erro: léxico, sintaxe, semântica e o dangling else.
-5. Na aba *Gramáticas e derivações*, escolher *Expressões aritméticas* e clicar em *Animar*: a pilha e a árvore crescem passo a passo. Pelo terminal: `node src/cli.js gerar gramaticas/exemplos/expressoes.glc --semente 5 --max-profundidade 4 --derivacao --arvore`
-6. `node src/cli.js gerar gramaticas/exemplos/fabula.glc --quantidade 3`
-7. `node src/cli.js nova-aventura --semente 2 --arvore` e depois `node src/cli.js nova-aventura --semente 2 --jogar`
-8. `node src/cli.js resolver exemplos/estacao-kepler.qsr --semente 7`
-9. `npm test`
 
 ---
 
