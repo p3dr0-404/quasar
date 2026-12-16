@@ -9,6 +9,8 @@
 - Lucas Freire de Lima
 - Matheus Felipe Lima Santos
 
+**Vídeo:** https://drive.google.com/drive/folders/1-AI_71sl0q6bE-uO_vBLLI3uZ9dat76E?usp=sharing
+
 ---
 
 Quasar é uma pequena linguagem de programação (DSL) para escrever jogos de aventura em texto, com salas, objetos, variáveis, condições, combate com dados e finais de vitória ou derrota. O projeto tem:
